@@ -1,8 +1,8 @@
-# DelhiveryWay Personal Shopper Portal
+# Mangaloo Personal Shopper Portal
 
 The mobile-first web app Personal Shoppers use to go online, pick up assigned
 orders, shop at the store, and hand off for delivery — the operational heart
-of DelhiveryWay's fulfillment side.
+of Mangaloo's fulfillment side.
 
 ## ✨ Key Features
 
@@ -41,7 +41,7 @@ of DelhiveryWay's fulfillment side.
 ## 📂 Project Structure
 
 ```
-delhiveryway-shopper/
+mangaloo-shopper/
 ├── .env.development            # Committed, non-secret dev config (see backend README)
 ├── env.example                 # Template for a real .env (production)
 ├── package.json
@@ -49,7 +49,7 @@ delhiveryway-shopper/
 ├── public/
 │   ├── index.html
 │   ├── manifest.json
-│   ├── delhiveryway-logo.jpg
+│   ├── mangaloo-logo.jpg
 │   ├── notification.mp3        # Sound played on new-order notifications
 │   └── sw.js                   # Service worker for mobile push notifications
 └── src/
@@ -66,8 +66,8 @@ delhiveryway-shopper/
 ```
 
 For the complete local development setup — installing WSL, Docker, Node, cloning
-all five DelhiveryWay repos, seeding the database, and running everything
+all five Mangaloo repos, seeding the database, and running everything
 together — see the
-[`backend` repo's README](https://github.com/mnpatel007/delhiveryway-backend#readme).
+[`backend` repo's README](https://github.com/mnpatel007/mangaloo-backend#readme).
 That's the single source of truth for setup; once it's done, come back here and
 run `npm start` in this repo (`http://localhost:3002`).
