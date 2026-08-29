@@ -782,8 +782,8 @@ Items Total: ₹${itemsTotal.toFixed(2)}
                 <div className="order-value">
                   <div className="total-breakdown">
                     {(order.revisedItems && order.revisedItems.length > 0) ||
-                    (order.orderValue?.originalTotal &&
-                      order.orderValue?.originalTotal !== order.orderValue?.total) ||
+                    (order.revisedOrderValue?.total != null &&
+                      order.revisedOrderValue.total !== order.orderValue?.total) ||
                     order.status === 'customer_reviewing_revision' ||
                     order.status === 'final_shopping' ||
                     order.status === 'out_for_delivery' ||
@@ -792,8 +792,7 @@ Items Total: ₹${itemsTotal.toFixed(2)}
                         <div className="total-row">
                           <span className="total-label">Original:</span>
                           <span className="amount original">
-                            ₹
-                            {(order.orderValue?.originalTotal || order.totalAmount || 0).toFixed(2)}
+                            ₹{(order.orderValue?.total ?? 0).toFixed(2)}
                           </span>
                         </div>
                         <div className="total-row">
@@ -801,9 +800,8 @@ Items Total: ₹${itemsTotal.toFixed(2)}
                           <span className="amount revised">
                             ₹
                             {(
-                              order.orderValue?.total ||
-                              order.revisedOrderValue?.total ||
-                              order.totalAmount ||
+                              order.revisedOrderValue?.total ??
+                              order.orderValue?.total ??
                               0
                             ).toFixed(2)}
                           </span>
