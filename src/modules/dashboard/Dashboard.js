@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../core/context/AuthContext';
 import { useSocket } from '../core/context/SocketContext';
 import api from '../core/services/api';
@@ -37,58 +37,17 @@ const Dashboard = () => {
   const { connected, orders } = useSocket();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [activeOrders, setActiveOrders] = useState([]);
-  const [earnings, setEarnings] = useState({
-    today: 0,
-    thisWeek: 0,
-    thisMonth: 0,
-    total: 0,
-  });
-  const [earningsLoading, setEarningsLoading] = useState(true);
   const [orderHistory, setOrderHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
 
-  const fetchEarnings = useCallback(async () => {
-    try {
-      setEarningsLoading(true);
-      console.log('Fetching earnings for shopper:', shopper?._id);
-      const response = await api.get('/shopper/earnings');
-      console.log('Earnings response:', response.data);
-
-      if (response.data.success && response.data.data) {
-        setEarnings(response.data.data);
-      } else {
-        console.log('No earnings data, using fallback');
-        // Fallback to shopper stats or zero
-        setEarnings({
-          today: 0,
-          thisWeek: 0,
-          thisMonth: 0,
-          total: shopper?.stats?.totalEarnings || 0,
-        });
-      }
-    } catch (error) {
-      console.error('Error fetching earnings:', error);
-      console.error('Error details:', error.response?.data);
-      // Set fallback values on error
-      setEarnings({
-        today: 0,
-        thisWeek: 0,
-        thisMonth: 0,
-        total: shopper?.stats?.totalEarnings || 0,
-      });
-    } finally {
-      setEarningsLoading(false);
-    }
-  }, [shopper?._id, shopper?.stats?.totalEarnings]);
-
   useEffect(() => {
-    // Fetch active orders and earnings data immediately
+    // Fetch active orders and order history immediately
     const initializeData = async () => {
-      await Promise.all([fetchActiveOrders(), fetchEarnings(), fetchOrderHistory()]);
+      await Promise.all([fetchActiveOrders(), fetchOrderHistory()]);
     };
 
     initializeData();
-  }, [fetchEarnings]);
+  }, []);
 
   // Sync socket orders with activeOrders state, but only if they have complete data
   useEffect(() => {
@@ -263,17 +222,6 @@ const Dashboard = () => {
   const renderDashboard = () => (
     <div className="dashboard-overview">
       <div className="stats-grid">
-        <div className="stat-card earnings">
-          <div className="stat-icon">💰</div>
-          <div className="stat-content">
-            <h3>Today's Earnings</h3>
-            <p className="stat-value">
-              {earningsLoading ? '...' : `₹${(earnings.today || 0).toFixed(2)}`}
-            </p>
-            <span className="stat-change positive">+12% from yesterday</span>
-          </div>
-        </div>
-
         <div className="stat-card orders">
           <div className="stat-icon">📦</div>
           <div className="stat-content">
@@ -308,10 +256,6 @@ const Dashboard = () => {
           <button className="action-btn" onClick={() => setActiveTab('orders')}>
             <span className="action-icon">🛒</span>
             View Available Orders
-          </button>
-          <button className="action-btn" onClick={() => setActiveTab('earnings')}>
-            <span className="action-icon">📊</span>
-            Earnings Report
           </button>
           <button className="action-btn" onClick={() => setActiveTab('profile')}>
             <span className="action-icon">👤</span>
@@ -405,15 +349,6 @@ const Dashboard = () => {
                       </span>
                     );
                   })()}
-                  <span className="estimated-earning">
-                    Earn: ₹
-                    {(
-                      order.shopperCommission ||
-                      order.orderValue?.deliveryFee ||
-                      order.deliveryFee ||
-                      30
-                    ).toFixed(2)}
-                  </span>
                 </div>
               </div>
 
@@ -456,34 +391,13 @@ const Dashboard = () => {
     </div>
   );
 
-  const renderEarnings = () => (
+  // Earnings intentionally hidden from shoppers: this view is order history
+  // only. Commission is still recorded server-side and stays visible to
+  // admins under Shopper Performance.
+  const renderHistory = () => (
     <div className="earnings-section">
-      <div className="earnings-summary">
-        <div className="earnings-card">
-          <h4>This Month</h4>
-          <p className="earnings-amount">
-            {earningsLoading ? '...' : `₹${(earnings.thisMonth || 0).toFixed(2)}`}
-          </p>
-          <span className="earnings-change positive">+15% from last month</span>
-        </div>
-        <div className="earnings-card">
-          <h4>This Week</h4>
-          <p className="earnings-amount">
-            {earningsLoading ? '...' : `₹${(earnings.thisWeek || 0).toFixed(2)}`}
-          </p>
-          <span className="earnings-change positive">+8% from last week</span>
-        </div>
-        <div className="earnings-card">
-          <h4>Today</h4>
-          <p className="earnings-amount">
-            {earningsLoading ? '...' : `₹${(earnings.today || 0).toFixed(2)}`}
-          </p>
-          <span className="earnings-change">Orders completed today</span>
-        </div>
-      </div>
-
       <div className="order-history">
-        <h4>Order History & Earnings</h4>
+        <h4>Order History</h4>
         {historyLoading ? (
           <div className="loading">Loading order history...</div>
         ) : orderHistory.length === 0 ? (
@@ -493,10 +407,9 @@ const Dashboard = () => {
         ) : (
           <div className="history-list">
             {orderHistory.map((order) => {
-              // Use shopperCommission if available, otherwise deliveryFee
+              // Order value shown to the shopper for cash collection
               const orderAmount =
                 order.totalAmount || order.actualBill?.amount || order.orderValue?.total || 0;
-              const earning = order.shopperCommission || order.orderValue?.deliveryFee || 0;
               const deliveryAddress = order.deliveryAddress;
               const addressStr =
                 typeof deliveryAddress === 'string'
@@ -596,7 +509,6 @@ const Dashboard = () => {
                         </>
                       )}
                     </div>
-                    <div className="earning-amount">Earned: ₹{Number(earning).toFixed(2)}</div>
                   </div>
                 </div>
               );
@@ -632,10 +544,6 @@ const Dashboard = () => {
         <div className="stat">
           <span className="stat-value">{shopper?.stats?.totalOrders || 0}</span>
           <span className="stat-label">Total Orders</span>
-        </div>
-        <div className="stat">
-          <span className="stat-value">₹{(shopper?.stats?.totalEarnings || 0).toFixed(2)}</span>
-          <span className="stat-label">Total Earnings</span>
         </div>
         <div className="stat">
           <span className="stat-value">{shopper?.rating?.average || 5.0}</span>
@@ -749,11 +657,11 @@ const Dashboard = () => {
           Manage Orders
         </button>
         <button
-          className={`nav-btn ${activeTab === 'earnings' ? 'active' : ''}`}
-          onClick={() => setActiveTab('earnings')}
+          className={`nav-btn ${activeTab === 'history' ? 'active' : ''}`}
+          onClick={() => setActiveTab('history')}
         >
-          <span className="nav-icon">💰</span>
-          Earnings
+          <span className="nav-icon">🧾</span>
+          History
         </button>
         <button
           className={`nav-btn ${activeTab === 'profile' ? 'active' : ''}`}
@@ -768,7 +676,7 @@ const Dashboard = () => {
         {activeTab === 'dashboard' && renderDashboard()}
         {activeTab === 'orders' && renderOrders()}
         {activeTab === 'manage-orders' && <OrderManagement />}
-        {activeTab === 'earnings' && renderEarnings()}
+        {activeTab === 'history' && renderHistory()}
         {activeTab === 'profile' && renderProfile()}
       </main>
     </div>

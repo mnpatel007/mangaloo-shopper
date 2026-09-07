@@ -819,9 +819,6 @@ Items Total: ₹${itemsTotal.toFixed(2)}
                       </>
                     )}
                   </div>
-                  <span className="earning">
-                    Est. Earning: ₹{(order.shopperCommission || 30).toFixed(2)}
-                  </span>
                 </div>
               </div>
 
